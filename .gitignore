@@ -1,0 +1,22 @@
+# Secrets and keys
+*.pem
+*.key
+.env
+*.tfvars
+*.auto.tfvars
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Data and local evidence
+*.dump
+baseline-results.txt
