@@ -1,0 +1,4 @@
+venv
+*.dump
+*.sql
+__pycache__
