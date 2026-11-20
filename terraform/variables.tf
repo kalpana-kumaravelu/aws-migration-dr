@@ -14,3 +14,8 @@ variable "my_ip_cidr" {
   description = "My public IP in CIDR form, allowed to reach the app"
   type        = string
 }
+variable "image_tag" {
+  description = "Image tag to run from ECR"
+  type        = string
+  default     = "v1"
+}

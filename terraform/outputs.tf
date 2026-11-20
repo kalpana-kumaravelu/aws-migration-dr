@@ -15,3 +15,18 @@ output "ecr_repository_url" {
   description = "URL used to push and pull the app image"
   value       = aws_ecr_repository.app.repository_url
 }
+
+output "public_subnet_id" {
+  description = "Subnet for running the Fargate task"
+  value       = aws_subnet.public_app.id
+}
+
+output "app_security_group_id" {
+  description = "Security group for the Fargate task"
+  value       = aws_security_group.app.id
+}
+
+output "ecs_cluster_name" {
+  description = "ECS cluster name"
+  value       = aws_ecs_cluster.main.name
+}
