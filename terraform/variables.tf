@@ -19,3 +19,7 @@ variable "image_tag" {
   type        = string
   default     = "v1"
 }
+variable "key_name" {
+  description = "Existing EC2 key pair used for SSH to the bastion"
+  type        = string
+}

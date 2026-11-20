@@ -30,3 +30,7 @@ output "ecs_cluster_name" {
   description = "ECS cluster name"
   value       = aws_ecs_cluster.main.name
 }
+output "bastion_public_ip" {
+  description = "Public IP of the temporary bastion"
+  value       = aws_instance.bastion.public_ip
+}
