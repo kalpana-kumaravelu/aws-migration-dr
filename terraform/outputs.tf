@@ -11,3 +11,7 @@ output "db_secret_arn" {
   description = "Secrets Manager secret that holds the admin password"
   value       = aws_db_instance.db.master_user_secret[0].secret_arn
 }
+output "ecr_repository_url" {
+  description = "URL used to push and pull the app image"
+  value       = aws_ecr_repository.app.repository_url
+}
