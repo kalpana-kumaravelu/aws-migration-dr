@@ -23,3 +23,8 @@ variable "key_name" {
   description = "Existing EC2 key pair used for SSH to the bastion"
   type        = string
 }
+variable "enable_bastion" {
+  description = "Create the temporary bastion host (only needed to load the database)"
+  type        = bool
+  default     = false
+}

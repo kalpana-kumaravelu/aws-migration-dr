@@ -31,6 +31,6 @@ output "ecs_cluster_name" {
   value       = aws_ecs_cluster.main.name
 }
 output "bastion_public_ip" {
-  description = "Public IP of the temporary bastion"
-  value       = aws_instance.bastion.public_ip
+  description = "Public IP of the temporary bastion (empty when it is off)"
+  value       = var.enable_bastion ? aws_instance.bastion[0].public_ip : null
 }
