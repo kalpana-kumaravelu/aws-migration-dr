@@ -1,5 +1,11 @@
 terraform {
   required_version = ">= 1.11.0"
+  backend "s3" {
+    bucket       = "kalpana-aws-migration-dr-tfstate"
+    key          = "terraform/terraform.tfstate"
+    region       = "us-west-2"
+    use_lockfile = true
+  }
 
   required_providers {
     aws = {
