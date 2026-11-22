@@ -39,6 +39,7 @@ data "aws_iam_policy_document" "github_push_permissions" {
   statement {
     sid = "EcrPushToOneRepo"
     actions = [
+      "ecr:BatchGetImage",
       "ecr:BatchCheckLayerAvailability",
       "ecr:InitiateLayerUpload",
       "ecr:UploadLayerPart",
