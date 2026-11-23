@@ -7,7 +7,7 @@ on:
     paths:
       - "app/**"
       - ".github/workflows/build-push.yml"
-    workflow_dispatch:
+  workflow_dispatch:
     inputs:
       region:
         description: "AWS region to push the image to"
