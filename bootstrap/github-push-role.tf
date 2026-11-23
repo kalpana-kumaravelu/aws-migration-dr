@@ -47,7 +47,8 @@ data "aws_iam_policy_document" "github_push_permissions" {
       "ecr:PutImage",
     ]
     resources = [
-      "arn:aws:ecr:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:repository/tf-asset-app"
+      "arn:aws:ecr:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:repository/tf-asset-app",
+      "arn:aws:ecr:us-east-2:${data.aws_caller_identity.current.account_id}:repository/tf-asset-app",
     ]
   }
 }
