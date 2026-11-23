@@ -7,14 +7,20 @@ on:
     paths:
       - "app/**"
       - ".github/workflows/build-push.yml"
-  workflow_dispatch:
+    workflow_dispatch:
+    inputs:
+      region:
+        description: "AWS region to push the image to"
+        required: false
+        default: "us-west-2"
+        type: string
 
 permissions:
   id-token: write
   contents: read
 
 env:
-  AWS_REGION: us-west-2
+  AWS_REGION: ${{ inputs.region || 'us-west-2' }}
   ECR_REPOSITORY: tf-asset-app
 
 jobs:
