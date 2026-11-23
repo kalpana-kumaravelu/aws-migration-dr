@@ -28,3 +28,9 @@ variable "enable_bastion" {
   type        = bool
   default     = false
 }
+
+variable "db_snapshot_identifier" {
+  description = "If set, restore the database from this snapshot instead of creating an empty one"
+  type        = string
+  default     = null
+}
