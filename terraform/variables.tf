@@ -34,3 +34,11 @@ variable "db_snapshot_identifier" {
   type        = string
   default     = null
 }
+
+variable "app_db_password" {
+  description = "Existing appuser password to store in the app secret (used when restoring a snapshot). If not set, a random one is generated."
+  type        = string
+  default     = null
+  sensitive   = true
+  ephemeral   = true
+}
