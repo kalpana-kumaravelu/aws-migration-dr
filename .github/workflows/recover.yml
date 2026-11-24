@@ -1,0 +1,97 @@
+name: Recover
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag that exists in the us-east-2 ECR repo"
+        required: true
+      snapshot_id:
+        description: "RDS snapshot in us-east-2 to restore from"
+        required: true
+        default: "manual-db-baseline-ohio"
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: terraform-deploy
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: terraform
+    env:
+      TF_VAR_region: us-east-2
+      TF_VAR_my_ip_cidr: ${{ vars.MY_IP_CIDR }}
+      TF_VAR_key_name: ${{ vars.KEY_NAME }}
+      TF_VAR_image_tag: ${{ inputs.image_tag }}
+      TF_VAR_db_snapshot_identifier: ${{ inputs.snapshot_id }}
+      TF_VAR_app_db_password: ${{ secrets.APP_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the clock (T0)
+        run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.15.8
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-2
+
+      - name: Check the image exists in Ohio
+        run: aws ecr describe-images --repository-name tf-asset-app --image-ids imageTag="$TF_VAR_image_tag"
+
+      - name: Terraform init
+        run: terraform init -input=false
+
+      - name: Select the dr workspace
+        run: |
+          terraform workspace select -or-create dr
+          test "$(terraform workspace show)" = "dr"
+
+      - name: Rebuild the stack from the snapshot
+        run: terraform apply -input=false -auto-approve
+
+      - name: Record infrastructure time (T1)
+        run: echo "T1=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Start the app and wait for it to serve data
+        run: |
+          set -euo pipefail
+          SUBNET=$(terraform output -raw public_subnet_id)
+          SG=$(terraform output -raw app_security_group_id)
+          CLUSTER=$(terraform output -raw ecs_cluster_name)
+          TASK=$(aws ecs run-task --cluster "$CLUSTER" --task-definition tf-asset-app-task --launch-type FARGATE --network-configuration "awsvpcConfiguration={subnets=[$SUBNET],securityGroups=[$SG],assignPublicIp=ENABLED}" --query "tasks[0].taskArn" --output text)
+          aws ecs wait tasks-running --cluster "$CLUSTER" --tasks "$TASK"
+          ENI=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$TASK" --query "tasks[0].attachments[0].details[?name=='networkInterfaceId'].value | [0]" --output text)
+          IP=$(aws ec2 describe-network-interfaces --network-interface-ids "$ENI" --query "NetworkInterfaces[0].Association.PublicIp" --output text)
+          RUNNER_IP=$(curl -s https://checkip.amazonaws.com | tr -d '\n')
+          aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 5000 --cidr "$RUNNER_IP/32"
+          RESP=""
+          for i in $(seq 1 30); do
+            if RESP=$(curl -sf --max-time 5 "http://$IP:5000/health"); then
+              break
+            fi
+            RESP=""
+            sleep 10
+          done
+          test -n "$RESP"
+          echo "Health answer: $RESP"
+          T2=$(date +%s)
+          {
+            echo "### Recovery timing"
+            echo "- Infrastructure up: $((T1 - T0)) s"
+            echo "- App serving data (RTO): $((T2 - T0)) s"
+            echo "- Health answer: $RESP"
+          } >> "$GITHUB_STEP_SUMMARY"
