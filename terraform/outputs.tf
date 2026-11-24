@@ -8,9 +8,10 @@ output "db_endpoint" {
 }
 
 output "db_secret_arn" {
-  description = "Secrets Manager secret that holds the admin password"
-  value       = aws_db_instance.db.master_user_secret[0].secret_arn
+  description = "Secrets Manager secret that holds the admin password (empty when restoring from a snapshot)"
+  value       = length(aws_db_instance.db.master_user_secret) > 0 ? aws_db_instance.db.master_user_secret[0].secret_arn : null
 }
+
 output "ecr_repository_url" {
   description = "URL used to push and pull the app image"
   value       = aws_ecr_repository.app.repository_url
