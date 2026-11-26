@@ -13,7 +13,7 @@ resource "aws_ecs_task_definition" "app" {
   network_mode             = "awsvpc"
   cpu                      = 256
   memory                   = 512
-  execution_role_arn       = aws_iam_role.task_execution.arn
+  execution_role_arn       = data.aws_iam_role.task_execution.arn
 
   runtime_platform {
     operating_system_family = "LINUX"
