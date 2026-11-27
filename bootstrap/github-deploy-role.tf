@@ -25,8 +25,3 @@ resource "aws_iam_role" "github_deploy" {
   name               = "github-actions-deploy-role"
   assume_role_policy = data.aws_iam_policy_document.github_deploy_trust.json
 }
-
-resource "aws_iam_role_policy_attachment" "github_deploy_admin" {
-  role       = aws_iam_role.github_deploy.name
-  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
-}
