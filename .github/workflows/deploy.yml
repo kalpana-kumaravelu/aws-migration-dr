@@ -24,7 +24,7 @@ jobs:
       run:
         working-directory: terraform
     env:
-      TF_VAR_my_ip_cidr: ${{ vars.MY_IP_CIDR }}
+      TF_VAR_my_ip_cidr: ${{ secrets.MY_IP_CIDR }}
       TF_VAR_key_name: ${{ vars.KEY_NAME }}
       TF_VAR_image_tag: ${{ inputs.image_tag }}
     steps:

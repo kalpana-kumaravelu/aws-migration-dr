@@ -1,3 +1,4 @@
+# Security groups for the application and database tiers
 resource "aws_security_group" "app" {
   name        = "tf-app-sg"
   description = "App (Fargate) security group"
