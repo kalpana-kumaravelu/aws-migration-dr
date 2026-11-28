@@ -1,6 +1,6 @@
 # AWS Migration and Cross-Region Disaster Recovery
 
-To simulate a legacy workload, I built a small Flask + PostgreSQL IT Asset Tracker with the application and database layers co-located on a single VirtualBox Ubuntu VM, seeded with 1,000 records. It stands in for a typical on-premises app: one server, manual setup, and no automation.
+To simulate a legacy workload, I set up a small Flask + PostgreSQL IT Asset Tracker with the application and database layers co-located on a single VirtualBox Ubuntu VM, seeded with 1,000 records. It stands in for a typical on-premises app: one server, manual setup, and no automation.
 
 I then **migrated** it to AWS in a single cutover, using a **lift-and-shift** approach for the application (rehosted on EC2) and **replatforming** the database to managed Amazon RDS (a like-for-like migration, same PostgreSQL engine on both sides, using `pg_dump` and `pg_restore`). That turned one server into a **two-tier architecture**: the application on EC2 and the database on RDS in private subnets. I then **containerized** the app with Docker and moved it to **serverless ECS Fargate**, rebuilt the whole environment as code with **Terraform**, delivered it through **GitHub Actions CI/CD** authenticated with **OIDC** (no stored AWS keys), and tested **cross-region disaster recovery** from us-west-2 (Oregon) to us-east-2 (Ohio) with measured recovery times.
 
@@ -322,3 +322,5 @@ AWS (VPC, EC2, RDS PostgreSQL, ECS Fargate, ECR, Secrets Manager, IAM, S3) · Te
 ## About this project
 
 This is a personal portfolio project built in a single AWS account. The on-premises server is simulated with a VM, and the dataset is small (1,000 records). The goal was to practice and measure a real migration and recovery workflow end to end, not to operate at production scale.
+
+I used an AI assistant (Claude) for the sample application code and as a guide and reviewer while building the Terraform, workflows and documentation. I ran, tested and debugged every step myself.
