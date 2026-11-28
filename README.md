@@ -45,12 +45,12 @@ At 1,000 records this split isn't needed for performance. I did it to practice t
 ### The migration
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Before["Before: simulated on-premises (VirtualBox VM)"]
     VM["One Ubuntu VM<br/>Flask app + PostgreSQL"]
   end
   subgraph After["After: AWS two-tier architecture"]
-    APP["App tier<br/>EC2, then ECS Fargate container"]
+    APP["App tier<br/>EC2, then ECS Fargate"]
     DB["Data tier<br/>Amazon RDS PostgreSQL<br/>private subnets"]
     APP --> DB
   end
@@ -76,7 +76,7 @@ flowchart TB
     end
     ECR --> TASK
     SM --> TASK
-    TASK -->|"port 5432, from the app security group only"| RDS
+        TASK -->|"port 5432<br/>app only"| RDS
   end
   subgraph DRR["us-east-2 (disaster recovery)"]
     SNAP["Copied RDS snapshot"]
