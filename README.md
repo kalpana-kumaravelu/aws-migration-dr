@@ -91,7 +91,7 @@ flowchart TB
 **Design notes**
 
 - **Two tiers.** The application and the database run on separate services. The database has no internet route, and only the application's security group can reach port 5432.
-- **Secrets.** The application reads its database password from AWS Secrets Manager at startup. It is never stored in the image, the code or the task definition.
+- **Secrets.** ECS injects the database password from AWS Secrets Manager into the container when it starts. It is never stored in the image or the code, and the task definition holds only a reference to the secret.
 - **Cost tradeoff.** There is no NAT gateway or load balancer, so the Fargate task runs in a public subnet with a public IP to pull its image from ECR. A production design would use private subnets with an application load balancer and VPC endpoints or NAT.
 - **Disaster recovery.** An RDS snapshot is copied to us-east-2. The Recover workflow rebuilds the whole stack there from that snapshot with Terraform.
 - **Scope.** The app runs as a single task. There is no autoscaling and no multi-AZ database failover.
@@ -247,7 +247,7 @@ ECR scans every pushed image. The latest scan (Nov 26, 2026) found **0 Critical,
 
 ### Approval control on deployments
 
-Deploy and Recover are manual runs, and the `production` environment only accepts the `main` branch. A **required-reviewer approval step** is planned. GitHub's free plan supports it only on public repositories, so I will enable it when this repository is made public.
+Deploy and Recover are manual runs, and the `production` environment accepts only the `main` branch. Each run also pauses for a **required-reviewer approval** before the job starts, so no AWS credentials are issued until I approve it. Because this is a one-person project, I am the only reviewer, so this is a deliberate confirmation step, not a second pair of eyes. Administrators cannot bypass it.
 
 ## Cross-region disaster recovery
 
@@ -301,7 +301,7 @@ Most of the recovery time is the database restore itself: in the automated run, 
 - **Static dataset.** RPO reflects snapshot age. A live system needs more frequent or continuous backups.
 - **Public subnet for Fargate.** Used to avoid NAT gateway cost. Production would use private subnets with a load balancer and VPC endpoints or NAT.
 - **Deploy role scope.** Scoped and tested, not perfect: some EC2 and RDS actions use wildcard resources limited by region. Next step: IAM permissions boundaries.
-- **Approval gate.** Planned for the `production` environment once the repository is public.
+- **Approval gate.** Deployments require approval, but with a single reviewer. A team setup would require a second person and block self-review.
 - **Image vulnerabilities.** Rebuild and rescan when Debian ships the OpenSSL fix.
 - **Maintenance.** Update GitHub Actions versions that still run on Node.js 20, and plan the upgrade from PostgreSQL 14 before its RDS end of standard support on Feb 28, 2027.
 
@@ -324,3 +324,5 @@ AWS (VPC, EC2, RDS PostgreSQL, ECS Fargate, ECR, Secrets Manager, IAM, S3) · Te
 This is a personal portfolio project built in a single AWS account. The on-premises server is simulated with a VM, and the dataset is small (1,000 records). The goal was to practice and measure a real migration and recovery workflow end to end, not to operate at production scale.
 
 I used an AI assistant (Claude) for the sample application code and as a guide and reviewer while building the Terraform, workflows and documentation. I ran, tested and debugged every step myself.
+
+© 2026 Kalpana Kumaravelu. All rights reserved.
