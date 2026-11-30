@@ -30,7 +30,7 @@ At 1,000 records this split isn't needed for performance. I did it to practice t
 |---|---|
 | Migration cutover downtime (VM to AWS) | 8 min 34 s, 1,000 records, checksum matched |
 | Disaster recovery, manual drill | RTO 15 min 15 s |
-| Disaster recovery, automated (one-click GitHub Actions workflow) | RTO 10 min 51 s, about 29% faster |
+| Disaster recovery, automated (single GitHub Actions workflow run) | RTO 10 min 51 s, about 29% faster |
 | Recovery point (RPO) in the drill | about 3 h 24 min (age of the snapshot at the time of the drill) |
 | Data integrity | MD5 checksum over all 1,000 records matched the baseline after the migration and after the DR restore |
 | Cross-region snapshot copy | 2.8 GiB in about 1 minute |
@@ -118,7 +118,7 @@ flowchart TB
 
 ### 3. The cutover
 
-I did not go straight to production. I first **rehearsed** the whole sequence (dump, copy, restore, checksum), then wrote a **runbook** (pre-checks, a 9-step cutover, a results table and a rollback plan), then ran the timed cutover:
+I did not go straight to production. I first **rehearsed** the whole sequence (dump, copy, restore, checksum), then wrote a **runbook** (pre-checks, cutover steps, a results table and a rollback plan), then ran the timed cutover. In outline:
 
 1. `pg_dump -Fc` on the VM
 2. Copy the dump to EC2 through my laptop
@@ -163,12 +163,12 @@ After the migration, the app was still a process I had installed by hand on a se
 
 The app is a long-running Flask/Gunicorn web server, not a short event-driven function. Fargate runs that container as-is with no servers to patch or manage, so there was no need to rewrite the app for Lambda. I first ran a task manually in the console to prove the image works on Fargate, then moved the same setup into Terraform.
 
-![ECR after a single push: an image index plus two image manifests](docs/images/ecr-three-entries.png)
-
 ### What I learned
 
 - **One push, three ECR entries.** A single `docker push` showed up as three entries: an image index plus the image manifest. This is a Docker build feature (provenance data), and I later disabled it in CI so ECR scanning works cleanly on a single image.
 - **Fargate needs a route to pull the image.** With no NAT gateway (to avoid its cost), the manual Fargate task ran in the public subnet with a public IP. That works for a lab, but it is not what I would do in production.
+
+![ECR after a single push: an image index plus two image manifests](docs/images/ecr-three-entries.png)
 
 ### Known gaps of this manual build
 
